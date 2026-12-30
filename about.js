@@ -167,6 +167,34 @@ document.addEventListener('DOMContentLoaded', () => {
     link.addEventListener('click', () => toggleMobileMenu(false));
   });
 
+  // Certificate image viewer
+  const credentialViewer = document.querySelector('#credentialViewer');
+  const credentialImage = credentialViewer?.querySelector('.credential-viewer-image');
+  const credentialCaption = credentialViewer?.querySelector('.credential-viewer-caption');
+  const credentialClose = credentialViewer?.querySelector('.credential-viewer-close');
+
+  if (credentialViewer && credentialImage && credentialCaption && credentialClose) {
+    document.querySelectorAll('.abt-certs-group:not([aria-hidden="true"]) .abt-cert-card[href]').forEach((card) => {
+      card.addEventListener('click', (event) => {
+        if (typeof credentialViewer.showModal !== 'function') return;
+        event.preventDefault();
+        credentialImage.src = card.href;
+        credentialImage.alt = card.querySelector('h3')?.textContent.trim() || 'Credential';
+        credentialCaption.textContent = credentialImage.alt;
+        credentialViewer.showModal();
+        credentialClose.focus();
+      });
+    });
+
+    credentialClose.addEventListener('click', () => credentialViewer.close());
+    credentialViewer.addEventListener('click', (event) => {
+      if (event.target === credentialViewer) credentialViewer.close();
+    });
+    credentialViewer.addEventListener('close', () => {
+      credentialImage.removeAttribute('src');
+    });
+  }
+
   // Close on Escape
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && mobileDrawer && mobileDrawer.classList.contains('open')) {
